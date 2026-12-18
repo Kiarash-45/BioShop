@@ -1,597 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TelScreen Viewer</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
 
-<style>
+  <title>Local Screen Viewer</title>
+
+  <style>
     * {
-        box-sizing: border-box;
+      box-sizing: border-box;
     }
 
     body {
-        margin: 0;
-        min-height: 100vh;
-        background: #101218;
-        color: #f0f2f7;
-        font-family: Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 18px;
+      margin: 0;
+      min-height: 100vh;
+      background: #101319;
+      color: #f1f4f8;
+      font-family: system-ui, Segoe UI, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
     }
 
-    .app {
-        width: 100%;
-        max-width: 950px;
-    }
-
-    .panel {
-        background: #191e29;
-        border: 1px solid #303849;
-        border-radius: 16px;
-        padding: 22px;
-        box-shadow: 0 15px 45px #0005;
+    main {
+      width: min(980px, 100%);
     }
 
     h1 {
-        margin: 0 0 7px;
-        font-size: 25px;
+      margin: 0 0 7px;
+      font-size: 26px;
     }
 
-    .subtitle {
-        color: #9ba6b8;
-        margin-bottom: 22px;
-        font-size: 14px;
+    .muted {
+      color: #aab3c0;
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: #1a202a;
+      border: 1px solid #303947;
+      border-radius: 14px;
+      padding: 17px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
     }
 
     label {
-        display: block;
-        margin: 13px 0 6px;
-        font-size: 13px;
-        color: #c8d0de;
-        font-weight: bold;
+      display: block;
+      color: #b9c3d0;
+      font-size: 13px;
+      margin-bottom: 6px;
     }
 
     input {
-        display: block;
-        width: 100%;
-        padding: 13px;
-        border: 1px solid #394356;
-        border-radius: 9px;
-        background: #101620;
-        color: white;
-        font-size: 16px;
-        outline: none;
+      width: 100%;
+      padding: 12px;
+      color: white;
+      background: #0e131a;
+      border: 1px solid #394555;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
     }
 
     input:focus {
-        border-color: #6998ff;
+      border-color: #79a9ff;
     }
 
     button {
-        border: 0;
-        padding: 13px 17px;
-        border-radius: 9px;
-        background: #3678ee;
-        color: white;
-        cursor: pointer;
-        font-size: 15px;
-        font-weight: bold;
-    }
-
-    button:hover {
-        background: #4d8cff;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 18px;
+      background: #3478f6;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
     }
 
     button:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
+      opacity: .45;
+      cursor: not-allowed;
     }
 
-    .connect-row {
-        display: flex;
-        gap: 9px;
-        margin-top: 17px;
+    #disconnect {
+      background: #444e5c;
     }
 
-    .connect-row button {
-        flex: 1;
+    .status {
+      padding: 11px 13px;
+      margin-top: 13px;
+      border-radius: 8px;
+      background: #111822;
+      color: #c6d1df;
     }
 
-    #disconnectButton {
-        background: #a43b48;
-    }
-
-    #disconnectButton:hover {
-        background: #c14a58;
-    }
-
-    #status {
-        margin-top: 15px;
-        padding: 12px;
-        border-radius: 9px;
-        background: #101620;
-        color: #aeb9ca;
-        font-size: 13px;
-        line-height: 1.5;
-    }
-
-    #screenArea {
-        display: none;
-        margin-top: 18px;
+    .screen {
+      margin-top: 16px;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #05070a;
+      border: 1px solid #303947;
+      border-radius: 12px;
     }
 
     #screen {
-        width: 100%;
-        height: min(65vh, 650px);
-        object-fit: contain;
-        display: block;
-        background: black;
-        border: 1px solid #394356;
-        border-radius: 10px;
-        outline: none;
-        user-select: none;
-        -webkit-user-drag: none;
+      display: none;
+      max-width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
     }
 
-    .screen-info {
-        margin-top: 10px;
-        font-size: 13px;
-        color: #aeb9ca;
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
+    #placeholder {
+      color: #788493;
+      padding: 35px;
+      text-align: center;
     }
 
-    .warning {
-        color: #e7bd70;
+    .actions {
+      display: flex;
+      gap: 9px;
     }
 
-    @media (max-width: 600px) {
-        .panel {
-            padding: 16px;
-        }
+    @media (max-width: 720px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
 
-        .connect-row {
-            flex-direction: column;
-        }
+      .actions button {
+        flex: 1;
+      }
+
+      body {
+        padding: 14px;
+      }
     }
-</style>
+  </style>
 </head>
 
 <body>
-<div class="app">
-    <div class="panel">
-        <h1>TelScreen</h1>
-        <div class="subtitle">
-            Connect to a friend's screen using their IP and access token.
-        </div>
 
-        <label for="ipInput">Friend's Local IP</label>
+<main>
+
+  <h1>Screen Viewer</h1>
+
+  <p class="muted">
+    Enter the host PC's local IP address and the access token shared by the host.
+    Add :PORT after the IP if the host changed the default port.
+  </p>
+
+  <section class="panel">
+
+    <div class="fields">
+
+      <div>
+        <label for="host">
+          Host local IP (example: 192.168.1.25)
+        </label>
+
         <input
-            id="ipInput"
-            type="text"
-            placeholder="192.168.1.105"
-            autocomplete="off"
-            spellcheck="false"
+          id="host"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="192.168.1.25"
         >
+      </div>
 
-        <label for="tokenInput">Access Token</label>
+      <div>
+        <label for="token">
+          Access token
+        </label>
+
         <input
-            id="tokenInput"
-            type="password"
-            placeholder="Enter access token"
-            autocomplete="off"
-            spellcheck="false"
+          id="token"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Paste the host's token"
         >
+      </div>
 
-        <div class="connect-row">
-            <button id="connectButton">Connect</button>
-            <button id="disconnectButton" disabled>Disconnect</button>
-        </div>
+      <div class="actions">
 
-        <div id="status">
-            Enter the IP address and access token supplied by the host.
-        </div>
+        <button id="connect">
+          Connect
+        </button>
 
-        <div id="screenArea">
-            <img
-                id="screen"
-                alt="Shared screen"
-                tabindex="0"
-                draggable="false"
-            >
+        <button id="disconnect" disabled>
+          Disconnect
+        </button>
 
-            <div class="screen-info">
-                <span id="connectionInfo">Connected</span>
-                <span id="controlInfo">Remote control disabled by host</span>
-            </div>
-        </div>
+      </div>
 
-        <p class="warning" style="font-size:12px; line-height:1.5; margin-bottom:0;">
-            A private Local IP only works when your device can reach the host's
-            network. An HTTPS Telegram page also requires a trusted WSS
-            connection to the host.
-        </p>
     </div>
-</div>
+
+    <div
+      id="status"
+      class="status"
+      role="status"
+    >
+      Not connected.
+    </div>
+
+  </section>
+
+  <section class="screen">
+
+    <div id="placeholder">
+      The screen stream will appear here.
+    </div>
+
+    <img
+      id="screen"
+      alt="Live screen stream from the host PC"
+    >
+
+  </section>
+
+  <p class="muted">
+    Only one viewer can be connected at a time.
+    This viewer is view-only; it cannot control the host PC.
+  </p>
+
+</main>
+
 
 <script>
-"use strict";
+(() => {
 
-const ipInput = document.getElementById("ipInput");
-const tokenInput = document.getElementById("tokenInput");
+  const hostInput = document.getElementById("host");
+  const tokenInput = document.getElementById("token");
 
-const connectButton = document.getElementById("connectButton");
-const disconnectButton = document.getElementById("disconnectButton");
+  const connectButton = document.getElementById("connect");
+  const disconnectButton = document.getElementById("disconnect");
 
-const statusBox = document.getElementById("status");
-const screenArea = document.getElementById("screenArea");
-const screen = document.getElementById("screen");
+  const statusBox = document.getElementById("status");
 
-const connectionInfo = document.getElementById("connectionInfo");
-const controlInfo = document.getElementById("controlInfo");
+  const screen = document.getElementById("screen");
+  const placeholder = document.getElementById("placeholder");
 
-let socket = null;
-let controlAllowed = false;
-let currentImageUrl = null;
-let lastPointerSend = 0;
+  let socket = null;
+  let previousObjectUrl = null;
 
-const allowedKeys = new Set([
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "Enter",
-    "Escape",
-    "Backspace",
-    "Tab",
-    " "
-]);
+  // ---------------------------------------------
+  // STATUS
+  // ---------------------------------------------
 
-function setStatus(message) {
+  function setStatus(message) {
     statusBox.textContent = message;
-}
+  }
 
-function sendMessage(data) {
-    if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify(data));
-    }
-}
+  // ---------------------------------------------
+  // IMAGE FRAME
+  // ---------------------------------------------
 
-function setConnected(connected) {
-    connectButton.disabled = connected;
-    disconnectButton.disabled = !connected;
+  function showFrame(blob) {
+    const nextUrl = URL.createObjectURL(blob);
+    const oldUrl = previousObjectUrl;
 
-    ipInput.disabled = connected;
-    tokenInput.disabled = connected;
+    previousObjectUrl = nextUrl;
 
-    screenArea.style.display = connected ? "block" : "none";
-}
+    screen.onload = () => {
+      if (oldUrl) {
+        URL.revokeObjectURL(oldUrl);
+      }
+    };
 
-function disconnect(showMessage = true) {
-    controlAllowed = false;
-    controlInfo.textContent = "Remote control disabled by host";
+    screen.src = nextUrl;
 
-    if (socket) {
-        const oldSocket = socket;
-        socket = null;
+    screen.style.display = "block";
+    placeholder.style.display = "none";
+  }
 
-        try {
-            oldSocket.close();
-        } catch (_) {}
-    }
-
-    if (currentImageUrl) {
-        URL.revokeObjectURL(currentImageUrl);
-        currentImageUrl = null;
-    }
-
+  function resetView() {
     screen.removeAttribute("src");
 
-    setConnected(false);
+    screen.style.display = "none";
+    placeholder.style.display = "block";
+
+    if (previousObjectUrl) {
+      URL.revokeObjectURL(previousObjectUrl);
+      previousObjectUrl = null;
+    }
+  }
+
+  // ---------------------------------------------
+  // DISCONNECT
+  // ---------------------------------------------
+
+  function disconnect(showMessage = true) {
+    const oldSocket = socket;
+
+    socket = null;
+
+    if (
+      oldSocket &&
+      oldSocket.readyState < WebSocket.CLOSING
+    ) {
+      oldSocket.close();
+    }
+
+    connectButton.disabled = false;
+    disconnectButton.disabled = true;
+
+    resetView();
 
     if (showMessage) {
-        setStatus("Disconnected.");
+      setStatus("Disconnected.");
     }
-}
+  }
 
-function isValidHost(host) {
-    // Accept an IPv4 address or a hostname.
-    // Do not accept URLs, paths or embedded credentials.
-    if (!host || /[/:?#@\s]/.test(host)) {
-        return false;
+  // ---------------------------------------------
+  // CONNECT
+  // ---------------------------------------------
+
+  function connect() {
+    if (
+      socket &&
+      socket.readyState <= WebSocket.OPEN
+    ) {
+      return;
     }
 
-    return true;
-}
-
-function connect() {
-    const host = ipInput.value.trim();
+    let host = hostInput.value.trim();
     const token = tokenInput.value.trim();
 
-    if (!isValidHost(host)) {
-        setStatus("Enter a valid IP address or hostname.");
-        return;
+    host = host
+      .replace(/^wss?:\/\//i, "")
+      .replace(/\/.*$/, "")
+      .trim();
+
+    if (!host || !token) {
+      setStatus(
+        "Enter both the host IP and access token."
+      );
+      return;
     }
 
-    if (!token) {
-        setStatus("Enter the access token.");
-        return;
+    if (/\s/.test(host)) {
+      setStatus(
+        "The host address contains spaces. Check the IP address."
+      );
+      return;
     }
 
-    if (socket) {
-        disconnect(false);
-    }
+    const address = host.includes(":")
+      ? host
+      : `${host}:8765`;
 
-    const scheme = location.protocol === "https:" ? "wss" : "ws";
-    const address = `${scheme}://${host}:8765/ws`;
+    // Direct connection to the host's local IP.
+    const url = `ws://${address}/ws`;
 
-    setStatus("Connecting...");
+    setStatus("Connecting to host...");
 
-    let newSocket;
+    connectButton.disabled = true;
+    disconnectButton.disabled = false;
 
     try {
-        newSocket = new WebSocket(address);
+      socket = new WebSocket(url);
+      socket.binaryType = "blob";
+
     } catch (error) {
-        setStatus("Could not create the connection: " + error.message);
-        return;
+      setStatus(
+        `Could not create connection: ${error.message}`
+      );
+
+      disconnect(false);
+      return;
     }
 
-    socket = newSocket;
+    socket.onopen = () => {
+      setStatus(
+        "Connected to server. Checking access token..."
+      );
 
-    newSocket.binaryType = "blob";
-
-    newSocket.onopen = () => {
-        if (socket !== newSocket) return;
-
-        newSocket.send(JSON.stringify({
-            type: "auth",
-            token: token
-        }));
-
-        setStatus("Connected to server. Checking access token...");
+      socket.send(
+        JSON.stringify({
+          type: "auth",
+          token: token
+        })
+      );
     };
 
-    newSocket.onmessage = (event) => {
-        if (socket !== newSocket) return;
+    // -------------------------------------------
+    // INCOMING MESSAGES
+    // -------------------------------------------
 
-        if (event.data instanceof Blob) {
-            if (currentImageUrl) {
-                URL.revokeObjectURL(currentImageUrl);
-            }
+    socket.onmessage = (event) => {
 
-            currentImageUrl = URL.createObjectURL(event.data);
-            screen.src = currentImageUrl;
-            return;
-        }
+      // Server messages are JSON.
+      if (typeof event.data === "string") {
 
-        let data;
+        let message = {};
 
         try {
-            data = JSON.parse(event.data);
-        } catch (_) {
-            return;
+          message = JSON.parse(event.data);
+        } catch (_) {}
+
+        if (message.type === "accepted") {
+          setStatus(
+            "Connected. Showing the host screen."
+          );
         }
 
-        if (data.type === "accepted") {
-            setConnected(true);
-            setStatus("Connected. Screen stream received.");
+        else if (message.type === "busy") {
+          setStatus(
+            "BUSY: another viewer is already connected. Try again later."
+          );
 
-            controlAllowed = Boolean(data.control);
-            updateControlStatus();
-
-        } else if (data.type === "permissions") {
-            controlAllowed = Boolean(data.control);
-            updateControlStatus();
-
-        } else if (data.type === "busy") {
-            setStatus(
-                data.message || "The stream already has a viewer."
-            );
-            disconnect(false);
-
-        } else if (data.type === "error") {
-            setStatus(data.message || "Connection rejected.");
-            disconnect(false);
+          disconnect(false);
         }
+
+        else if (message.type === "error") {
+          setStatus(
+            message.message ||
+            "The server rejected the connection."
+          );
+
+          disconnect(false);
+        }
+
+        return;
+      }
+
+      // Screen frames arrive as binary JPEG data.
+      if (event.data instanceof Blob) {
+        showFrame(event.data);
+      }
     };
 
-    newSocket.onerror = () => {
-        if (socket !== newSocket) return;
+    // -------------------------------------------
+    // CONNECTION ERROR
+    // -------------------------------------------
 
+    socket.onerror = () => {
+      setStatus(
+        "Connection failed. Check the IP, port, token, firewall, and local-network permission."
+      );
+    };
+
+    // -------------------------------------------
+    // CONNECTION CLOSED
+    // -------------------------------------------
+
+    socket.onclose = (event) => {
+
+      if (socket === null) {
+        return;
+      }
+
+      socket = null;
+
+      connectButton.disabled = false;
+      disconnectButton.disabled = true;
+
+      resetView();
+
+      if (event.code === 4001) {
         setStatus(
-            "Connection failed. Check the IP, server, firewall and token. " +
-            "An HTTPS page needs a trusted WSS server."
+          "Another viewer is already connected."
         );
-    };
+      }
 
-    newSocket.onclose = () => {
-        if (socket !== newSocket) return;
+      else if (event.code === 4003) {
+        setStatus(
+          "Access denied. Check the token."
+        );
+      }
 
-        socket = null;
-        controlAllowed = false;
-        updateControlStatus();
-        setConnected(false);
-
+      else {
         setStatus("Connection closed.");
+      }
     };
-}
+  }
 
-function updateControlStatus() {
-    if (controlAllowed) {
-        controlInfo.textContent = "Host enabled remote control";
-    } else {
-        controlInfo.textContent = "Remote control disabled by host";
-    }
-}
+  // ---------------------------------------------
+  // BUTTONS
+  // ---------------------------------------------
 
-function getImageCoordinates(event) {
-    const rect = screen.getBoundingClientRect();
+  connectButton.addEventListener(
+    "click",
+    connect
+  );
 
-    const imageWidth = screen.naturalWidth;
-    const imageHeight = screen.naturalHeight;
+  disconnectButton.addEventListener(
+    "click",
+    () => disconnect()
+  );
 
-    if (!imageWidth || !imageHeight) {
-        return null;
-    }
-
-    const scale = Math.min(
-        rect.width / imageWidth,
-        rect.height / imageHeight
-    );
-
-    const drawnWidth = imageWidth * scale;
-    const drawnHeight = imageHeight * scale;
-
-    const offsetX = (rect.width - drawnWidth) / 2;
-    const offsetY = (rect.height - drawnHeight) / 2;
-
-    const x = event.clientX - rect.left - offsetX;
-    const y = event.clientY - rect.top - offsetY;
-
-    if (
-        x < 0 || y < 0 ||
-        x > drawnWidth || y > drawnHeight
-    ) {
-        return null;
-    }
-
-    return {
-        x: x / drawnWidth,
-        y: y / drawnHeight
-    };
-}
-
-screen.addEventListener("pointermove", (event) => {
-    if (!controlAllowed) return;
-
-    const now = performance.now();
-
-    if (now - lastPointerSend < 30) {
-        return;
-    }
-
-    lastPointerSend = now;
-
-    const position = getImageCoordinates(event);
-
-    if (!position) return;
-
-    sendMessage({
-        type: "pointer",
-        x: position.x,
-        y: position.y
-    });
-});
-
-screen.addEventListener("click", (event) => {
-    if (!controlAllowed) return;
-
-    const position = getImageCoordinates(event);
-
-    if (!position) return;
-
-    sendMessage({
-        type: "click",
-        x: position.x,
-        y: position.y,
-        button: event.button === 2 ? "right" : "left"
-    });
-
-    screen.focus();
-});
-
-screen.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
-});
-
-screen.addEventListener("wheel", (event) => {
-    if (!controlAllowed) return;
-
-    event.preventDefault();
-
-    const amount = Math.max(
-        -3,
-        Math.min(3, Math.round(-event.deltaY / 100))
-    );
-
-    if (amount === 0) return;
-
-    sendMessage({
-        type: "scroll",
-        amount: amount
-    });
-}, { passive: false });
-
-window.addEventListener("keydown", (event) => {
-    if (!controlAllowed) return;
-
-    if (
-        document.activeElement === ipInput ||
-        document.activeElement === tokenInput
-    ) {
-        return;
-    }
-
-    if (
-        !allowedKeys.has(event.key) &&
-        !(event.key.length === 1 && /^[a-zA-Z0-9]$/.test(event.key))
-    ) {
-        return;
-    }
-
-    event.preventDefault();
-
-    sendMessage({
-        type: "keydown",
-        key: event.key
-    });
-});
-
-window.addEventListener("keyup", (event) => {
-    if (!controlAllowed) return;
-
-    if (
-        document.activeElement === ipInput ||
-        document.activeElement === tokenInput
-    ) {
-        return;
-    }
-
-    if (
-        !allowedKeys.has(event.key) &&
-        !(event.key.length === 1 && /^[a-zA-Z0-9]$/.test(event.key))
-    ) {
-        return;
-    }
-
-    event.preventDefault();
-
-    sendMessage({
-        type: "keyup",
-        key: event.key
-    });
-});
-
-connectButton.addEventListener("click", connect);
-
-disconnectButton.addEventListener("click", () => {
-    disconnect(true);
-});
-
-window.addEventListener("beforeunload", () => {
-    if (socket) {
+  window.addEventListener(
+    "beforeunload",
+    () => {
+      if (socket) {
         socket.close();
+      }
     }
+  );
 
-    if (currentImageUrl) {
-        URL.revokeObjectURL(currentImageUrl);
-    }
-});
+})();
 </script>
+
 </body>
 </html>
